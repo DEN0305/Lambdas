@@ -1,0 +1,8 @@
+{
+  "body": "{\"userId\": \"u-123\", \"role\": \"admin\"}",
+  "httpMethod": "POST",
+  "path": "/encrypt",
+  "headers": {
+    "Content-Type": "application/json"
+  }
+}

@@ -1,0 +1,1 @@
+{"statusCode":200,"body":"{\"payload\":{\"userId\":\"u-123\",\"role\":\"admin\",\"iss\":\"secure-token-pipeline\",\"iat\":1777942732,\"exp\":1777943632,\"jti\":\"bae91d63-cbf6-4801-ad0d-4b9f87e7c781\"}}"}

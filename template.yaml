@@ -1,0 +1,86 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: >
+  secure-token-pipeline
+  Pipeline seguro de tokens con JWT (RS256) + JWE (RSA-OAEP-256/A256GCM)
+
+Globals:
+  Function:
+    Runtime: nodejs20.x
+    Timeout: 30
+    MemorySize: 256
+    Architectures:
+      - x86_64
+
+Resources:
+
+  # ── Encryptor Lambda ──────────────────────────────────────────────────────
+  EncryptorFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: secure-token-encryptor
+      Description: Firma un payload como JWT (RS256) y lo encripta como JWE (RSA-OAEP-256/A256GCM)
+      CodeUri: ./
+      Handler: src/encryptor/handler.handler
+      Policies:
+        - SSMParameterReadPolicy:
+            ParameterName: secure-token-pipeline/*
+      Environment:
+        Variables:
+          PUBLIC_KEY_PEM: '{{resolve:ssm:/secure-token-pipeline/PUBLIC_KEY_PEM}}'
+          JWT_PRIVATE_KEY_PEM: '{{resolve:ssm:/secure-token-pipeline/JWT_PRIVATE_KEY_PEM}}'
+      Events:
+        EncryptApi:
+          Type: Api
+          Properties:
+            RestApiId: !Ref TokenPipelineApi
+            Path: /encrypt
+            Method: POST
+
+  # ── Decryptor Lambda ──────────────────────────────────────────────────────
+  DecryptorFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      FunctionName: secure-token-decryptor
+      Description: Desencripta un JWE y valida la firma del JWT interno (RS256)
+      CodeUri: ./
+      Handler: src/decryptor/handler.handler
+      Policies:
+        - SSMParameterReadPolicy:
+            ParameterName: secure-token-pipeline/*
+      Environment:
+        Variables:
+          PRIVATE_KEY_PEM: '{{resolve:ssm:/secure-token-pipeline/PRIVATE_KEY_PEM}}'
+          JWT_PUBLIC_KEY_PEM: '{{resolve:ssm:/secure-token-pipeline/JWT_PUBLIC_KEY_PEM}}'
+      Events:
+        DecryptApi:
+          Type: Api
+          Properties:
+            RestApiId: !Ref TokenPipelineApi
+            Path: /decrypt
+            Method: POST
+
+  # ── API Gateway ───────────────────────────────────────────────────────────
+  TokenPipelineApi:
+    Type: AWS::Serverless::Api
+    Properties:
+      Name: secure-token-pipeline-api
+      StageName: prod
+      Description: API Gateway para el pipeline seguro de tokens
+
+Outputs:
+  EncryptorFunctionArn:
+    Description: ARN de la Encryptor Lambda
+    Value: !GetAtt EncryptorFunction.Arn
+
+  DecryptorFunctionArn:
+    Description: ARN de la Decryptor Lambda
+    Value: !GetAtt DecryptorFunction.Arn
+
+  EncryptEndpoint:
+    Description: URL del endpoint de encriptacion
+    Value: !Sub 'https://${TokenPipelineApi}.execute-api.${AWS::Region}.amazonaws.com/prod/encrypt'
+
+  DecryptEndpoint:
+    Description: URL del endpoint de desencriptacion
+    Value: !Sub 'https://${TokenPipelineApi}.execute-api.${AWS::Region}.amazonaws.com/prod/decrypt'

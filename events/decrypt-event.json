@@ -1,0 +1,10 @@
+{
+  "body": {
+    "token": "REEMPLAZA_ESTE_VALOR_CON_EL_JWE_DEL_ENCRYPTOR"
+  },
+  "httpMethod": "POST",
+  "path": "/decrypt",
+  "headers": {
+    "Content-Type": "application/json"
+  }
+}

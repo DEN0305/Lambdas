@@ -1,0 +1,9 @@
+node_modules/
+coverage/
+.env
+.env.*
+params.json
+*.pem
+.aws-sam/
+samconfig.toml
+mis-claves.txt
