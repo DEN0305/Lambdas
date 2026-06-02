@@ -194,7 +194,7 @@ Payload de entrada enviado a `secure-token-encryptor`:
 
 Respuesta: HTTP 200 con JWE compacto de 5 segmentos.
 
-![Encryptor Lambda prueba exitosa](capturas/Captura%20de%20pantalla%202026-06-01%20190559.png)
+![Encryptor Lambda prueba exitosa](Capturas/Encriptar.png)
 
 ---
 
@@ -216,4 +216,4 @@ Respuesta: HTTP 200 con el payload original recuperado:
 }
 ```
 
-![Decryptor Lambda prueba exitosa](capturas/Captura%20de%20pantalla%202026-06-01%20190917.png)
+![Decryptor Lambda prueba exitosa](Capturas/Desencriptar.png)
